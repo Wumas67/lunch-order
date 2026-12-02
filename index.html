@@ -582,7 +582,7 @@
             
             <div class="notice">
                 <strong>📋 訂餐說明：</strong>
-                請填寫您的姓名、部門和分機，選擇餐點後按送出訂單。所有訂單將自動彙整到統一表單並寄送通知給負責人。
+                請填寫您的姓名（部門、分機選填），選擇餐點後按送出訂單。所有訂單將自動彙整到統一表單並寄送通知給負責人。
             </div>
 
             <div class="user-info">
@@ -591,8 +591,8 @@
                     <input type="text" id="userName" placeholder="請輸入您的姓名" required>
                 </div>
                 <div class="form-group">
-                    <label>部門 *</label>
-                    <input type="text" id="userDept" placeholder="例如：業務部、資訊部" required>
+                    <label>部門</label>
+                    <input type="text" id="userDept" placeholder="選填，例如：業務部、資訊部">
                 </div>
                 <div class="form-group">
                     <label>分機</label>
@@ -601,6 +601,20 @@
                 <div class="form-group">
                     <label>備註</label>
                     <input type="text" id="userNote" placeholder="特殊需求、過敏等">
+                </div>
+                <div class="form-group">
+                    <label for="useTaxId" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                        <input type="checkbox" id="useTaxId" checked style="width:18px;height:18px;padding:0;">
+                        打統編
+                    </label>
+                    <input type="text" id="taxId" value="73008303" inputmode="numeric" maxlength="8" placeholder="統一編號">
+                </div>
+                <div class="form-group">
+                    <label for="deliveryPlace">送達地點</label>
+                    <select id="deliveryPlace">
+                        <option value="辦公室">送辦公室</option>
+                        <option value="守衛室">送守衛室</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -1179,9 +1193,14 @@
         // 初始化菜單
         window.onload = function() {
             renderMenu();
-            ['userName', 'userDept', 'userExt', 'userNote'].forEach(function(id) {
+            ['userName', 'userDept', 'userExt', 'userNote', 'taxId'].forEach(function(id) {
                 document.getElementById(id).addEventListener('input', updateLineOrderText);
             });
+            document.getElementById('useTaxId').addEventListener('change', function() {
+                document.getElementById('taxId').disabled = !this.checked;
+                updateLineOrderText();
+            });
+            document.getElementById('deliveryPlace').addEventListener('change', updateLineOrderText);
             updateLineOrderText();
         };
 
@@ -1756,12 +1775,17 @@
                 return;
             }
 
-            const name = document.getElementById('userName').value.trim();
+            const dept = document.getElementById('userDept').value.trim();
+            const useTaxId = document.getElementById('useTaxId').checked;
+            const taxId = document.getElementById('taxId').value.trim();
+            const delivery = document.getElementById('deliveryPlace').value;
+
             const lines = cart.map(function(item) {
                 const amount = '$' + (item.price * item.qty);
                 if (item.restaurant === 'maku') {
                     const parts = (item.options || '').split(' / ');
-                    const size = parts[0] || '';
+                    const isBottle = (parts[0] || '').indexOf('瓶') !== -1;
+                    const unit = isBottle ? '瓶' : '杯';
                     const sweetness = (parts[1] || '').replace(/\([^)]*\)/g, '')
                         .replace('一分糖', '1分糖').replace('三分糖', '3分糖')
                         .replace('八分糖', '8分糖');
@@ -1769,13 +1793,12 @@
                     const toppings = parts.slice(3).map(function(part) {
                         return part.replace(/\(\+\$\d+\)/g, '').replace('加料:', '加');
                     }).join('、');
-                    const drink = item.name + (size ? '（' + size + '）' : '')
-                        + (toppings ? '（' + toppings + '）' : '');
-                    return name + ':' + drink + '-' + ice + '-' + sweetness
-                        + '--' + item.qty + '杯--' + amount;
+                    const drink = item.name + (toppings ? '（' + toppings + '）' : '');
+                    return drink + '-' + ice + '-' + sweetness
+                        + '--' + item.qty + unit + '--' + amount;
                 }
 
-                return name + ':' + item.name + (item.options ? '-' + item.options : '')
+                return item.name + (item.options ? '-' + item.options : '')
                     + '--' + item.qty + '份--' + amount;
             });
 
@@ -1788,6 +1811,9 @@
             lines.push('');
             if (totalCups > 0) lines.push('總杯數:' + totalCups + '杯');
             lines.push('總金額:$' + totalAmount + '元');
+            if (useTaxId && taxId) lines.push('統編:' + taxId);
+            lines.push('送達:' + delivery);
+            if (dept) lines.push('部門:' + dept);
 
             textArea.value = lines.join('\n');
             copyButton.disabled = false;
@@ -1928,10 +1954,9 @@
 
         function submitOrder() {
             const userName = document.getElementById('userName').value.trim();
-            const userDept = document.getElementById('userDept').value.trim();
             
-            if (!userName || !userDept) {
-                alert('請填寫姓名和部門');
+            if (!userName) {
+                alert('請填寫姓名');
                 return;
             }
             
@@ -1955,7 +1980,9 @@
             let summary = `
                 <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: left;">
                     <div><strong>訂購人：</strong>${userName}</div>
-                    <div><strong>部門：</strong>${userDept}</div>
+                    ${userDept ? `<div><strong>部門：</strong>${userDept}</div>` : ''}
+                    ${document.getElementById('useTaxId').checked && document.getElementById('taxId').value.trim() ? `<div><strong>統編：</strong>${document.getElementById('taxId').value.trim()}</div>` : ''}
+                    <div><strong>送達地點：</strong>${document.getElementById('deliveryPlace').value}</div>
                     ${userExt ? `<div><strong>分機：</strong>${userExt}</div>` : ''}
                     ${userNote ? `<div><strong>備註：</strong>${userNote}</div>` : ''}
                 </div>
@@ -2110,6 +2137,10 @@
             document.getElementById('userDept').value = '';
             document.getElementById('userExt').value = '';
             document.getElementById('userNote').value = '';
+            document.getElementById('useTaxId').checked = true;
+            document.getElementById('taxId').disabled = false;
+            document.getElementById('taxId').value = '73008303';
+            document.getElementById('deliveryPlace').value = '辦公室';
             
             cart = [];
             
