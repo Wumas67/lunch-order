@@ -784,7 +784,7 @@
             <div id="arashi-menu" class="menu-section">
                 <div class="notice" style="margin-bottom: 20px;">
                     <strong>🍵 50嵐 綠茶連鎖專賣店</strong>
-                    M＝中杯、L＝大杯，請在選單中選擇杯型。熱情外送電話：8786700
+                    本店僅供應 L 大杯（價格為大杯價）。熱情外送電話：8786700
                 </div>
                 <div class="category">
                     <h3>🍵 找好茶</h3>
@@ -1290,7 +1290,6 @@
             div.className = 'menu-item';
 
             const priceHtml =
-                `<div class="price-row"><span class="price-label">M</span> $${item.M}</div>` +
                 `<div class="price-row"><span class="price-label">L</span> $${item.L}</div>`;
 
             // 冰淇淋類飲品不能做熱飲
@@ -1304,11 +1303,6 @@
                     <div class="item-prices">${priceHtml}</div>
                 </div>
                 <div class="options-group">
-                    <label>杯型／規格</label>
-                    <select class="option-select arashi-size">
-                        <option value="M|${item.M}">M 中杯 — $${item.M}</option>
-                        <option value="L|${item.L}">L 大杯 — $${item.L}</option>
-                    </select>
                     <label>甜度</label>
                     <select class="option-select arashi-sweetness">
                         ${arashiSweetnessOptions.map(s => `<option value="${s}">${s}</option>`).join('')}
@@ -1365,9 +1359,8 @@
         }
 
         function getArashiSelectedOptions(element, item) {
-            const sizeParts = (element.querySelector('.arashi-size')?.value || 'M|' + item.M).split('|');
-            const size = sizeParts[0] === 'L' ? 'L 大杯' : 'M 中杯';
-            const price = parseInt(sizeParts[1]) || item.M;
+            const size = 'L 大杯';
+            const price = item.L;
             const sweetness = element.querySelector('.arashi-sweetness')?.value || '';
             const ice = element.querySelector('.arashi-ice')?.value || '';
             return { optionsText: [size, sweetness, ice].join(' / '), price: price };
@@ -2013,8 +2006,7 @@
                 }
                 if (item.restaurant === 'arashi') {
                     const parts = (item.options || '').split(' / ');
-                    const sizeLabel = ((parts[0] || '').split(' ')[1]) || '';
-                    return item.name + (sizeLabel ? '（' + sizeLabel + '）' : '')
+                    return item.name
                         + '-' + (parts[2] || '') + '-' + (parts[1] || '')
                         + '--' + item.qty + '杯--' + amount;
                 }
