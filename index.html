@@ -632,6 +632,9 @@
             <button class="tab" onclick="switchRestaurant('arashi')">
                 🍵 50嵐
             </button>
+            <button class="tab" onclick="switchRestaurant('cafe85')">
+                ☕ 85度C
+            </button>
         </div>
 
         <div class="main-content">
@@ -805,6 +808,42 @@
                 <div class="category">
                     <h3>🍦 找冰淇淋</h3>
                     <div class="menu-items" id="arashi-icecream"></div>
+                </div>
+            </div>
+
+            <!-- 85度C 菜單 -->
+            <div id="cafe85-menu" class="menu-section">
+                <div class="notice" style="margin-bottom: 20px;">
+                    <strong>☕ 85度C BAKERY CAFE</strong>
+                    咖啡品項皆可免費升級厚咖啡；加料：黑糖珍珠 +10元。❄ 為冷飲限定、🔥 為熱飲限定。菜單版本 2023/04，價格請以門市現場為準。客服專線：0800-611588
+                </div>
+                <div class="category">
+                    <h3>☕ 精選義式咖啡 Espresso</h3>
+                    <div class="menu-items" id="cafe85-espresso"></div>
+                </div>
+                <div class="category">
+                    <h3>🧂 就是海岩 Sea Salt Series</h3>
+                    <div class="menu-items" id="cafe85-seasalt"></div>
+                </div>
+                <div class="category">
+                    <h3>🍃 茶農鮮摘 Fresh Teas</h3>
+                    <div class="menu-items" id="cafe85-freshtea"></div>
+                </div>
+                <div class="category">
+                    <h3>🍋 季節限定 Season's Special</h3>
+                    <div class="menu-items" id="cafe85-seasonal"></div>
+                </div>
+                <div class="category">
+                    <h3>🥛 牧場直送 Tea Lattes</h3>
+                    <div class="menu-items" id="cafe85-tealatte"></div>
+                </div>
+                <div class="category">
+                    <h3>🧋 厚調奶茶 Milk Teas</h3>
+                    <div class="menu-items" id="cafe85-milktea"></div>
+                </div>
+                <div class="category">
+                    <h3>❄ 職人特調 Specialties（冷飲限定）</h3>
+                    <div class="menu-items" id="cafe85-specialty"></div>
                 </div>
             </div>
 
@@ -1281,6 +1320,7 @@
             return restaurant === 'positano' ? 'Positano'
                  : restaurant === 'meetsecret' ? 'Meet Secret'
                  : restaurant === 'arashi' ? '50嵐'
+                 : restaurant === 'cafe85' ? '85度C'
                  : '麻古茶坊';
         }
 
@@ -1383,6 +1423,227 @@
             updateCartDisplay();
         }
 
+        // ── 85度C 菜單資料（依實體菜單 2023/04，S 小杯／M 中杯／L 大杯） ──
+        // coffee: 咖啡品項（可免費升級厚咖啡）；cold: 冷飲限定；tempBySize: 依杯型限定冷／熱；rec: 推薦
+        const cafe85MenuData = {
+            espresso: [
+                { name: '美式咖啡', sizes: { S: 39, M: 60, L: 70 }, coffee: true },
+                { name: '拿鐵咖啡', sizes: { S: 65, M: 80, L: 95 }, coffee: true },
+                { name: '就是海岩咖啡', sizes: { M: 70, L: 80 }, coffee: true },
+                { name: '招牌咖啡', sizes: { S: 55, M: 70, L: 80 }, coffee: true },
+                { name: '特濃招牌咖啡', sizes: { L: 85 }, coffee: true },
+                { name: '重拿鐵咖啡', sizes: { M: 85, L: 99 }, coffee: true },
+                { name: '卡布奇諾', sizes: { M: 80, L: 95 }, coffee: true },
+                { name: '摩卡咖啡', sizes: { M: 80, L: 95 }, coffee: true },
+                { name: '焦糖瑪奇朵', sizes: { M: 90, L: 99 }, coffee: true },
+                { name: '榛果風味拿鐵', sizes: { M: 85, L: 99 }, coffee: true },
+                { name: '香草風味拿鐵', sizes: { M: 85, L: 99 }, coffee: true },
+            ],
+            seasalt: [
+                { name: '就是海岩紅茶', sizes: { M: 50, L: 60 }, rec: true },
+                { name: '就是海岩綠茶', sizes: { M: 50, L: 60 } },
+                { name: '就是海岩青茶', sizes: { M: 50, L: 60 } },
+                { name: '就是海岩烏龍', sizes: { M: 50, L: 60 } },
+            ],
+            freshtea: [
+                { name: '慢熟紅茶', sizes: { L: 35 } },
+                { name: '初露綠茶', sizes: { L: 35 } },
+                { name: '淺焙青茶', sizes: { L: 35 } },
+                { name: '厚焙烏龍', sizes: { L: 35 }, rec: true },
+            ],
+            seasonal: [
+                { name: '一顆檸檬紅茶', sizes: { L: 65 }, rec: true },
+                { name: '一顆檸檬綠茶', sizes: { L: 65 }, rec: true },
+                { name: '一顆檸檬青茶', sizes: { L: 65 }, rec: true },
+                { name: '一顆檸檬冬瓜', sizes: { L: 65 }, rec: true },
+                { name: '巧克力牛奶', sizes: { M: 60 }, rec: true },
+                { name: '柚香紅茶', sizes: { M: 60, L: 60 }, tempBySize: { M: 'hot', L: 'cold' }, rec: true },
+                { name: '柚香綠茶', sizes: { M: 60, L: 60 }, tempBySize: { M: 'hot', L: 'cold' }, rec: true },
+                { name: '柚香青茶', sizes: { M: 60, L: 60 }, tempBySize: { M: 'hot', L: 'cold' }, rec: true },
+            ],
+            tealatte: [
+                { name: '紅茶拿鐵', sizes: { M: 55, L: 65 }, rec: true },
+                { name: '綠茶拿鐵', sizes: { M: 55, L: 65 } },
+                { name: '青茶拿鐵', sizes: { M: 55, L: 65 }, rec: true },
+                { name: '烏龍拿鐵', sizes: { M: 55, L: 65 }, rec: true },
+                { name: '黑糖珍珠拿鐵', sizes: { M: 65 } },
+            ],
+            milktea: [
+                { name: '慢熟奶茶', sizes: { M: 45, L: 50 } },
+                { name: '初露奶綠', sizes: { M: 45, L: 50 } },
+                { name: '厚焙奶烏', sizes: { M: 45, L: 50 } },
+                { name: '黑糖珍珠厚奶茶', sizes: { M: 50, L: 55 } },
+            ],
+            specialty: [
+                { name: '啡常烏龍', sizes: { L: 50 }, cold: true },
+                { name: '檸檬烏龍', sizes: { L: 55 }, cold: true, rec: true },
+                { name: '初露多多綠', sizes: { L: 55 }, cold: true },
+                { name: '橙香烏龍', sizes: { L: 65 }, cold: true },
+            ],
+        };
+        const cafe85SizeLabels = { S: 'S 小杯', M: 'M 中杯', L: 'L 大杯' };
+        const cafe85SweetnessOptions = ['無糖', '微糖', '半糖', '少糖', '正常糖'];
+        const cafe85ColdIceOptions = ['去冰', '微冰', '少冰', '正常冰'];
+
+        // 依品項與杯型決定可選的冰量（冷飲限定／熱飲限定）
+        function cafe85IceOptions(item, size) {
+            const temp = (item.tempBySize && item.tempBySize[size]) || (item.cold ? 'cold' : '');
+            if (temp === 'hot') return ['熱'];
+            if (temp === 'cold') return cafe85ColdIceOptions;
+            return cafe85ColdIceOptions.concat(['熱']);
+        }
+
+        // ── 85度C單品建立（介面比照麻古茶坊） ──────────────────────
+        function createCafe85Item(item, category) {
+            const div = document.createElement('div');
+            div.className = 'menu-item';
+
+            const sizeEntries = Object.entries(item.sizes);
+            const priceHtml = sizeEntries.map(([size, price]) =>
+                `<div class="price-row"><span class="price-label">${size}</span> $${price}</div>`
+            ).join('');
+
+            const notes = [];
+            if (item.rec) notes.push('⭐ 推薦');
+            if (item.cold) notes.push('❄ 冷飲限定');
+            if (item.tempBySize) notes.push('M 🔥 熱飲限定／L ❄ 冷飲限定');
+            const noteHtml = notes.length
+                ? `<div class="item-description" style="color:#28a745;font-weight:500;">${notes.join('・')}</div>` : '';
+
+            const firstSize = sizeEntries[0][0];
+            const hasTopping = item.name.indexOf('黑糖珍珠') === -1;
+
+            let html = `
+                <div class="item-header">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-prices">${priceHtml}</div>
+                </div>
+                ${noteHtml}
+                <div class="options-group">
+                    <label>杯型／規格</label>
+                    <select class="option-select cafe85-size">
+                        ${sizeEntries.map(([size, price]) =>
+                            `<option value="${size}|${price}">${cafe85SizeLabels[size]} — $${price}</option>`).join('')}
+                    </select>
+                    <label>甜度</label>
+                    <select class="option-select cafe85-sweetness">
+                        ${cafe85SweetnessOptions.map(v => `<option value="${v}">${v}</option>`).join('')}
+                    </select>
+                    <label>冰量</label>
+                    <select class="option-select cafe85-ice">
+                        ${cafe85IceOptions(item, firstSize).map(v => `<option value="${v}">${v}</option>`).join('')}
+                    </select>
+                    ${item.coffee ? `
+                    <label>咖啡濃度</label>
+                    <select class="option-select cafe85-thick">
+                        <option value="">一般咖啡</option>
+                        <option value="厚咖啡">升級厚咖啡（免費）</option>
+                    </select>` : ''}
+                    ${hasTopping ? `
+                    <label>添加口感（加料）</label>
+                    <select class="option-select cafe85-topping">
+                        <option value="">不加料</option>
+                        <option value="黑糖珍珠|10">黑糖珍珠（+$10）</option>
+                    </select>` : ''}
+                </div>
+                <div class="quantity-control">
+                    <button class="qty-btn minus">-</button>
+                    <div class="qty-display">1</div>
+                    <button class="qty-btn plus">+</button>
+                </div>
+                <button class="add-to-cart-btn" style="display: none;">✓ 加入訂單</button>
+            `;
+            div.innerHTML = html;
+
+            div.addEventListener('click', function(e) {
+                if (e.target.classList.contains('qty-btn') ||
+                    e.target.classList.contains('option-select') ||
+                    e.target.classList.contains('add-to-cart-btn') ||
+                    e.target.closest('.options-group')) {
+                    e.stopPropagation();
+                    return;
+                }
+                toggleItem(div, 'cafe85', item, category);
+            });
+
+            // 杯型改變時，重建可選的冰量（冷／熱限定）
+            const sizeSelect = div.querySelector('.cafe85-size');
+            const iceSelect = div.querySelector('.cafe85-ice');
+            sizeSelect.addEventListener('change', function() {
+                const size = sizeSelect.value.split('|')[0];
+                const previous = iceSelect.value;
+                const options = cafe85IceOptions(item, size);
+                iceSelect.innerHTML = options.map(v => `<option value="${v}">${v}</option>`).join('');
+                if (options.indexOf(previous) !== -1) iceSelect.value = previous;
+            });
+
+            const changeCafe85Qty = function(delta) {
+                const qtyDisplay = div.querySelector('.qty-display');
+                const qty = Math.max(1, parseInt(qtyDisplay.textContent) + delta);
+                qtyDisplay.textContent = qty;
+                const key = getCafe85ItemKey(div, item);
+                const ci = cart.find(c => c.key === key);
+                if (ci) { ci.qty = qty; updateCartDisplay(); }
+            };
+            div.querySelector('.minus').addEventListener('click', (e) => { e.stopPropagation(); changeCafe85Qty(-1); });
+            div.querySelector('.plus').addEventListener('click', (e) => { e.stopPropagation(); changeCafe85Qty(1); });
+
+            const addBtn = div.querySelector('.add-to-cart-btn');
+            addBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const qty = parseInt(div.querySelector('.qty-display').textContent);
+                addCafe85ToCart(div, item, qty);
+                const orig = addBtn.textContent;
+                addBtn.textContent = '✓ 已加入';
+                addBtn.style.background = '#28a745';
+                setTimeout(() => { addBtn.textContent = orig; addBtn.style.background = ''; }, 1000);
+            });
+
+            div.querySelectorAll('.option-select').forEach(sel => sel.addEventListener('click', e => e.stopPropagation()));
+            return div;
+        }
+
+        function getCafe85SelectedOptions(element, item) {
+            const firstSize = Object.keys(item.sizes)[0];
+            const sizeParts = (element.querySelector('.cafe85-size')?.value || (firstSize + '|' + item.sizes[firstSize])).split('|');
+            const sizeLabel = cafe85SizeLabels[sizeParts[0]] || cafe85SizeLabels[firstSize];
+            const basePrice = parseInt(sizeParts[1]) || item.sizes[firstSize];
+            const sweetness = element.querySelector('.cafe85-sweetness')?.value || '';
+            const ice = element.querySelector('.cafe85-ice')?.value || '';
+            const thick = element.querySelector('.cafe85-thick')?.value || '';
+            const toppingVal = element.querySelector('.cafe85-topping')?.value || '';
+
+            let toppingName = '';
+            let toppingPrice = 0;
+            if (toppingVal) {
+                const t = toppingVal.split('|');
+                toppingName = t[0];
+                toppingPrice = parseInt(t[1]) || 0;
+            }
+
+            const parts = [sizeLabel, sweetness, ice];
+            if (thick) parts.push(thick);
+            if (toppingName) parts.push(`加料:${toppingName}(+$${toppingPrice})`);
+            return { optionsText: parts.join(' / '), price: basePrice + toppingPrice };
+        }
+
+        function getCafe85ItemKey(element, item) {
+            return `cafe85-${item.name}-${getCafe85SelectedOptions(element, item).optionsText}`;
+        }
+
+        function addCafe85ToCart(element, item, qty) {
+            const key = getCafe85ItemKey(element, item);
+            const { optionsText, price } = getCafe85SelectedOptions(element, item);
+            const existingIndex = cart.findIndex(c => c.key === key);
+            if (existingIndex >= 0) {
+                cart[existingIndex].qty = qty;
+                cart[existingIndex].element = element;
+            } else {
+                cart.push({ key, element, restaurant: 'cafe85', name: item.name, options: optionsText, price, qty });
+            }
+            updateCartDisplay();
+        }
+
         let cart = [];
         let isSubmitting = false;
         let currentRestaurant = 'maku';
@@ -1438,6 +1699,16 @@
                 if (container) {
                     arashiMenuData[category].forEach(item => {
                         container.appendChild(createArashiItem(item, category));
+                    });
+                }
+            });
+
+            // 85度C菜單
+            Object.keys(cafe85MenuData).forEach(category => {
+                const container = document.getElementById(`cafe85-${category}`);
+                if (container) {
+                    cafe85MenuData[category].forEach(item => {
+                        container.appendChild(createCafe85Item(item, category));
                     });
                 }
             });
@@ -2004,6 +2275,17 @@
                     return drink + '-' + ice + '-' + sweetness
                         + '--' + item.qty + unit + '--' + amount;
                 }
+                if (item.restaurant === 'cafe85') {
+                    const parts = (item.options || '').split(' / ');
+                    const sizeLabel = ((parts[0] || '').split(' ')[1]) || '';
+                    const extras = parts.slice(3).map(function(part) {
+                        return part.replace(/\(\+\$\d+\)/g, '').replace('加料:', '加');
+                    }).join('、');
+                    return item.name + (sizeLabel ? '（' + sizeLabel + '）' : '')
+                        + (extras ? '（' + extras + '）' : '')
+                        + '-' + (parts[2] || '') + '-' + (parts[1] || '')
+                        + '--' + item.qty + '杯--' + amount;
+                }
                 if (item.restaurant === 'arashi') {
                     const parts = (item.options || '').split(' / ');
                     return item.name
@@ -2016,7 +2298,7 @@
 
             // 依店家分組，每組前面標示店名
             const lines = [];
-            ['positano', 'meetsecret', 'maku', 'arashi'].forEach(function(shop) {
+            ['positano', 'meetsecret', 'maku', 'arashi', 'cafe85'].forEach(function(shop) {
                 const shopItems = cart.filter(function(i) { return i.restaurant === shop; });
                 if (shopItems.length === 0) return;
                 if (lines.length > 0) lines.push('');
@@ -2027,7 +2309,7 @@
             let totalCups = 0;
             let totalBottles = 0;
             cart.forEach(function(item) {
-                if (item.restaurant !== 'maku' && item.restaurant !== 'arashi') return;
+                if (item.restaurant !== 'maku' && item.restaurant !== 'arashi' && item.restaurant !== 'cafe85') return;
                 const size = (item.options || '').split(' / ')[0] || '';
                 if (size.indexOf('瓶') !== -1) totalBottles += item.qty;
                 else totalCups += item.qty;
@@ -2146,6 +2428,24 @@
             if (arashiItems.length > 0) {
                 html += '<div style="font-weight: 600; color: #1f4e9c; margin: 10px 0;">🍵 50嵐</div>';
                 arashiItems.forEach((item) => {
+                    const subtotal = item.price * item.qty;
+                    total += subtotal;
+                    html += `
+                        <div class="cart-item">
+                            <div class="cart-item-name">${item.name}</div>
+                            ${item.options ? `<div class="cart-item-option">${item.options}</div>` : ''}
+                            <div class="cart-item-qty">數量: ${item.qty}</div>
+                            <div class="cart-item-price">$${subtotal}</div>
+                            <button class="remove-btn" onclick="removeCartItem('${item.key}')">刪除</button>
+                        </div>
+                    `;
+                });
+            }
+
+            const cafe85Items = cart.filter(item => item.restaurant === 'cafe85');
+            if (cafe85Items.length > 0) {
+                html += '<div style="font-weight: 600; color: #c8102e; margin: 10px 0;">☕ 85度C</div>';
+                cafe85Items.forEach((item) => {
                     const subtotal = item.price * item.qty;
                     total += subtotal;
                     html += `
@@ -2301,7 +2601,7 @@
             const scriptUrl = 'https://script.google.com/macros/s/AKfycbz0h-j-zCb3ptNcwokTTQS0Ut7QwhFbbIIi8G__ijYC8TFViCj00F6fOr15MjVsugkSWw/exec';
 
             const itemsJson = JSON.stringify(orderData.items.map(item => ({
-                restaurant: item.restaurant === 'positano' ? 'Positano 波希塔諾' : item.restaurant === 'meetsecret' ? 'Meet Secret 遇見秘境' : item.restaurant === 'arashi' ? '50嵐' : '麻古茶坊',
+                restaurant: item.restaurant === 'positano' ? 'Positano 波希塔諾' : item.restaurant === 'meetsecret' ? 'Meet Secret 遇見秘境' : item.restaurant === 'arashi' ? '50嵐' : item.restaurant === 'cafe85' ? '85度C' : '麻古茶坊',
                 dishName:  item.name,
                 options:   item.options || '',
                 quantity:  item.qty,
