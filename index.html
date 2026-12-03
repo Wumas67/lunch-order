@@ -1802,14 +1802,22 @@
                     + '--' + item.qty + '份--' + amount;
             });
 
-            const totalCups = cart.reduce(function(sum, item) {
-                return sum + (item.restaurant === 'maku' ? item.qty : 0);
-            }, 0);
+            let totalCups = 0;
+            let totalBottles = 0;
+            cart.forEach(function(item) {
+                if (item.restaurant !== 'maku') return;
+                const size = (item.options || '').split(' / ')[0] || '';
+                if (size.indexOf('瓶') !== -1) totalBottles += item.qty;
+                else totalCups += item.qty;
+            });
             const totalAmount = cart.reduce(function(sum, item) {
                 return sum + item.price * item.qty;
             }, 0);
             lines.push('');
-            if (totalCups > 0) lines.push('總杯數:' + totalCups + '杯');
+            const countParts = [];
+            if (totalCups > 0) countParts.push(totalCups + '杯');
+            if (totalBottles > 0) countParts.push(totalBottles + '瓶');
+            if (countParts.length > 0) lines.push('總杯數:' + countParts.join('+'));
             lines.push('總金額:$' + totalAmount + '元');
             if (useTaxId && taxId) lines.push('統編:' + taxId);
             lines.push('送達:' + delivery);
