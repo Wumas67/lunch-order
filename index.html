@@ -629,6 +629,9 @@
             <button class="tab active" onclick="switchRestaurant('maku')">
                 🧋 麻古茶坊
             </button>
+            <button class="tab" onclick="switchRestaurant('arashi')">
+                🍵 50嵐
+            </button>
         </div>
 
         <div class="main-content">
@@ -774,6 +777,34 @@
                 <div class="category">
                     <h3>🥛 鮮奶系列 FRESH MILK TEA</h3>
                     <div class="menu-items" id="maku-freshmilk"></div>
+                </div>
+            </div>
+
+            <!-- 50嵐 菜單 -->
+            <div id="arashi-menu" class="menu-section">
+                <div class="notice" style="margin-bottom: 20px;">
+                    <strong>🍵 50嵐 綠茶連鎖專賣店</strong>
+                    M＝中杯、L＝大杯，請在選單中選擇杯型。熱情外送電話：8786700
+                </div>
+                <div class="category">
+                    <h3>🍵 找好茶</h3>
+                    <div class="menu-items" id="arashi-goodtea"></div>
+                </div>
+                <div class="category">
+                    <h3>🧋 找奶茶（奶精）</h3>
+                    <div class="menu-items" id="arashi-milktea"></div>
+                </div>
+                <div class="category">
+                    <h3>🥛 找拿鐵（鮮奶）</h3>
+                    <div class="menu-items" id="arashi-latte"></div>
+                </div>
+                <div class="category">
+                    <h3>🍋 找新鮮</h3>
+                    <div class="menu-items" id="arashi-fresh"></div>
+                </div>
+                <div class="category">
+                    <h3>🍦 找冰淇淋</h3>
+                    <div class="menu-items" id="arashi-icecream"></div>
                 </div>
             </div>
 
@@ -1186,6 +1217,179 @@
         // 加料 +20元
         const makuToppings20 = ['芝芝'];
 
+        // ── 50嵐菜單資料（依實體菜單，M 中杯／L 大杯） ──────────────
+        const arashiMenuData = {
+            goodtea: [
+                { name: '茉莉綠茶', M: 25, L: 30 },
+                { name: '阿薩姆紅茶', M: 25, L: 30 },
+                { name: '四季春青茶', M: 25, L: 30 },
+                { name: '黃金烏龍', M: 25, L: 30 },
+                { name: '1號（四季春珍波椰）', M: 35, L: 45 },
+                { name: '波霸綠茶', M: 35, L: 45 },
+                { name: '波霸紅茶', M: 35, L: 45 },
+                { name: '微檸檬紅茶', M: 35, L: 45 },
+                { name: '微檸檬青茶', M: 35, L: 45 },
+                { name: '檸檬綠茶', M: 40, L: 55 },
+                { name: '檸檬青茶', M: 40, L: 55 },
+                { name: '梅の綠', M: 40, L: 55 },
+                { name: '8冰綠', M: 40, L: 55 },
+                { name: '多多綠', M: 40, L: 55 },
+                { name: '旺來紅', M: 40, L: 55 },
+                { name: '柚子紅', M: 40, L: 55 },
+                { name: '鮮柚綠', M: 50, L: 65 },
+            ],
+            milktea: [
+                { name: '奶茶', M: 40, L: 55 },
+                { name: '奶綠', M: 40, L: 55 },
+                { name: '烏龍奶', M: 40, L: 55 },
+                { name: '珍珠奶茶', M: 40, L: 55 },
+                { name: '波霸奶茶', M: 40, L: 55 },
+                { name: '燕麥奶茶', M: 40, L: 55 },
+                { name: '椰果奶茶', M: 40, L: 55 },
+                { name: '阿華田', M: 45, L: 60 },
+            ],
+            latte: [
+                { name: '紅茶拿鐵', M: 50, L: 65 },
+                { name: '珍珠紅茶拿鐵', M: 50, L: 65 },
+                { name: '波霸紅茶拿鐵', M: 50, L: 65 },
+                { name: '燕麥紅茶拿鐵', M: 50, L: 65 },
+                { name: '椰果紅茶拿鐵', M: 50, L: 65 },
+                { name: '阿華田拿鐵', M: 55, L: 75 },
+            ],
+            fresh: [
+                { name: '8冰茶', M: 40, L: 55 },
+                { name: '柚子茶', M: 40, L: 55 },
+                { name: '檸檬汁', M: 50, L: 65 },
+                { name: '葡萄柚汁', M: 50, L: 65 },
+                { name: '金桔檸檬', M: 50, L: 65 },
+                { name: '檸檬梅汁', M: 50, L: 65 },
+                { name: '檸檬多多', M: 55, L: 75 },
+                { name: '葡萄柚多多', M: 55, L: 75 },
+            ],
+            icecream: [
+                { name: '冰淇淋紅茶', M: 40, L: 55 },
+                { name: '芒果青', M: 40, L: 55 },
+                { name: '荔枝烏龍', M: 40, L: 55 },
+                { name: '冰淇淋奶茶', M: 50, L: 65 },
+                { name: '冰淇淋紅茶拿鐵', M: 55, L: 75 },
+            ],
+        };
+        const arashiSweetnessOptions = ['無糖', '微糖', '半糖', '少糖', '正常糖'];
+        const arashiIceOptions = ['去冰', '微冰', '少冰', '正常冰', '熱'];
+
+        function shopName(restaurant) {
+            return restaurant === 'positano' ? 'Positano'
+                 : restaurant === 'meetsecret' ? 'Meet Secret'
+                 : restaurant === 'arashi' ? '50嵐'
+                 : '麻古茶坊';
+        }
+
+        // ── 50嵐單品建立（介面比照麻古茶坊） ───────────────────────
+        function createArashiItem(item, category) {
+            const div = document.createElement('div');
+            div.className = 'menu-item';
+
+            const priceHtml =
+                `<div class="price-row"><span class="price-label">M</span> $${item.M}</div>` +
+                `<div class="price-row"><span class="price-label">L</span> $${item.L}</div>`;
+
+            // 冰淇淋類飲品不能做熱飲
+            const iceOptions = category === 'icecream'
+                ? arashiIceOptions.filter(i => i !== '熱')
+                : arashiIceOptions;
+
+            let html = `
+                <div class="item-header">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-prices">${priceHtml}</div>
+                </div>
+                <div class="options-group">
+                    <label>杯型／規格</label>
+                    <select class="option-select arashi-size">
+                        <option value="M|${item.M}">M 中杯 — $${item.M}</option>
+                        <option value="L|${item.L}">L 大杯 — $${item.L}</option>
+                    </select>
+                    <label>甜度</label>
+                    <select class="option-select arashi-sweetness">
+                        ${arashiSweetnessOptions.map(s => `<option value="${s}">${s}</option>`).join('')}
+                    </select>
+                    <label>冰量</label>
+                    <select class="option-select arashi-ice">
+                        ${iceOptions.map(i => `<option value="${i}">${i}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="quantity-control">
+                    <button class="qty-btn minus">-</button>
+                    <div class="qty-display">1</div>
+                    <button class="qty-btn plus">+</button>
+                </div>
+                <button class="add-to-cart-btn" style="display: none;">✓ 加入訂單</button>
+            `;
+            div.innerHTML = html;
+
+            div.addEventListener('click', function(e) {
+                if (e.target.classList.contains('qty-btn') ||
+                    e.target.classList.contains('option-select') ||
+                    e.target.classList.contains('add-to-cart-btn') ||
+                    e.target.closest('.options-group')) {
+                    e.stopPropagation();
+                    return;
+                }
+                toggleItem(div, 'arashi', item, category);
+            });
+
+            const changeArashiQty = function(delta) {
+                const qtyDisplay = div.querySelector('.qty-display');
+                const qty = Math.max(1, parseInt(qtyDisplay.textContent) + delta);
+                qtyDisplay.textContent = qty;
+                const key = getArashiItemKey(div, item);
+                const ci = cart.find(c => c.key === key);
+                if (ci) { ci.qty = qty; updateCartDisplay(); }
+            };
+            div.querySelector('.minus').addEventListener('click', (e) => { e.stopPropagation(); changeArashiQty(-1); });
+            div.querySelector('.plus').addEventListener('click', (e) => { e.stopPropagation(); changeArashiQty(1); });
+
+            const addBtn = div.querySelector('.add-to-cart-btn');
+            addBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const qty = parseInt(div.querySelector('.qty-display').textContent);
+                addArashiToCart(div, item, qty);
+                const orig = addBtn.textContent;
+                addBtn.textContent = '✓ 已加入';
+                addBtn.style.background = '#28a745';
+                setTimeout(() => { addBtn.textContent = orig; addBtn.style.background = ''; }, 1000);
+            });
+
+            div.querySelectorAll('.option-select').forEach(s => s.addEventListener('click', e => e.stopPropagation()));
+            return div;
+        }
+
+        function getArashiSelectedOptions(element, item) {
+            const sizeParts = (element.querySelector('.arashi-size')?.value || 'M|' + item.M).split('|');
+            const size = sizeParts[0] === 'L' ? 'L 大杯' : 'M 中杯';
+            const price = parseInt(sizeParts[1]) || item.M;
+            const sweetness = element.querySelector('.arashi-sweetness')?.value || '';
+            const ice = element.querySelector('.arashi-ice')?.value || '';
+            return { optionsText: [size, sweetness, ice].join(' / '), price: price };
+        }
+
+        function getArashiItemKey(element, item) {
+            return `arashi-${item.name}-${getArashiSelectedOptions(element, item).optionsText}`;
+        }
+
+        function addArashiToCart(element, item, qty) {
+            const key = getArashiItemKey(element, item);
+            const { optionsText, price } = getArashiSelectedOptions(element, item);
+            const existingIndex = cart.findIndex(c => c.key === key);
+            if (existingIndex >= 0) {
+                cart[existingIndex].qty = qty;
+                cart[existingIndex].element = element;
+            } else {
+                cart.push({ key, element, restaurant: 'arashi', name: item.name, options: optionsText, price, qty });
+            }
+            updateCartDisplay();
+        }
+
         let cart = [];
         let isSubmitting = false;
         let currentRestaurant = 'maku';
@@ -1231,6 +1435,16 @@
                 if (container) {
                     makuMenuData[category].forEach(item => {
                         container.appendChild(createMakuItem(item, category));
+                    });
+                }
+            });
+
+            // 50嵐菜單
+            Object.keys(arashiMenuData).forEach(category => {
+                const container = document.getElementById(`arashi-${category}`);
+                if (container) {
+                    arashiMenuData[category].forEach(item => {
+                        container.appendChild(createArashiItem(item, category));
                     });
                 }
             });
@@ -1780,7 +1994,7 @@
             const taxId = document.getElementById('taxId').value.trim();
             const delivery = document.getElementById('deliveryPlace').value;
 
-            const lines = cart.map(function(item) {
+            function formatLine(item) {
                 const amount = '$' + (item.price * item.qty);
                 if (item.restaurant === 'maku') {
                     const parts = (item.options || '').split(' / ');
@@ -1797,15 +2011,31 @@
                     return drink + '-' + ice + '-' + sweetness
                         + '--' + item.qty + unit + '--' + amount;
                 }
-
+                if (item.restaurant === 'arashi') {
+                    const parts = (item.options || '').split(' / ');
+                    const sizeLabel = ((parts[0] || '').split(' ')[1]) || '';
+                    return item.name + (sizeLabel ? '（' + sizeLabel + '）' : '')
+                        + '-' + (parts[2] || '') + '-' + (parts[1] || '')
+                        + '--' + item.qty + '杯--' + amount;
+                }
                 return item.name + (item.options ? '-' + item.options : '')
                     + '--' + item.qty + '份--' + amount;
+            }
+
+            // 依店家分組，每組前面標示店名
+            const lines = [];
+            ['positano', 'meetsecret', 'maku', 'arashi'].forEach(function(shop) {
+                const shopItems = cart.filter(function(i) { return i.restaurant === shop; });
+                if (shopItems.length === 0) return;
+                if (lines.length > 0) lines.push('');
+                lines.push('【' + shopName(shop) + '】');
+                shopItems.forEach(function(item) { lines.push(formatLine(item)); });
             });
 
             let totalCups = 0;
             let totalBottles = 0;
             cart.forEach(function(item) {
-                if (item.restaurant !== 'maku') return;
+                if (item.restaurant !== 'maku' && item.restaurant !== 'arashi') return;
                 const size = (item.options || '').split(' / ')[0] || '';
                 if (size.indexOf('瓶') !== -1) totalBottles += item.qty;
                 else totalCups += item.qty;
@@ -1920,6 +2150,24 @@
                 });
             }
             
+            const arashiItems = cart.filter(item => item.restaurant === 'arashi');
+            if (arashiItems.length > 0) {
+                html += '<div style="font-weight: 600; color: #1f4e9c; margin: 10px 0;">🍵 50嵐</div>';
+                arashiItems.forEach((item) => {
+                    const subtotal = item.price * item.qty;
+                    total += subtotal;
+                    html += `
+                        <div class="cart-item">
+                            <div class="cart-item-name">${item.name}</div>
+                            ${item.options ? `<div class="cart-item-option">${item.options}</div>` : ''}
+                            <div class="cart-item-qty">數量: ${item.qty}</div>
+                            <div class="cart-item-price">$${subtotal}</div>
+                            <button class="remove-btn" onclick="removeCartItem('${item.key}')">刪除</button>
+                        </div>
+                    `;
+                });
+            }
+
             cartItems.innerHTML = html;
             totalAmount.textContent = `$${total}`;
             cartTotal.style.display = 'flex';
@@ -2000,7 +2248,7 @@
             `;
             
             cart.forEach(item => {
-                const restaurantName = item.restaurant === 'positano' ? 'Positano' : item.restaurant === 'meetsecret' ? 'Meet Secret' : '麻古茶坊';
+                const restaurantName = shopName(item.restaurant);
                 summary += `<div>・${item.name}${item.options ? ' (' + item.options + ')' : ''} × ${item.qty} ($${item.price * item.qty}) - ${restaurantName}</div>`;
             });
             
@@ -2061,9 +2309,7 @@
             const scriptUrl = 'https://script.google.com/macros/s/AKfycbz0h-j-zCb3ptNcwokTTQS0Ut7QwhFbbIIi8G__ijYC8TFViCj00F6fOr15MjVsugkSWw/exec';
 
             const itemsJson = JSON.stringify(orderData.items.map(item => ({
-                restaurant: item.restaurant === 'positano'    ? 'Positano 波希塔諾'
-                          : item.restaurant === 'meetsecret'  ? 'Meet Secret 遇見秘境'
-                          : '麻古茶坊',
+                restaurant: item.restaurant === 'positano' ? 'Positano 波希塔諾' : item.restaurant === 'meetsecret' ? 'Meet Secret 遇見秘境' : item.restaurant === 'arashi' ? '50嵐' : '麻古茶坊',
                 dishName:  item.name,
                 options:   item.options || '',
                 quantity:  item.qty,
@@ -2108,7 +2354,7 @@
             body += `========================================\n`;
             
             orderData.items.forEach(item => {
-                const restaurantName = item.restaurant === 'positano' ? 'Positano' : item.restaurant === 'meetsecret' ? 'Meet Secret' : '麻古茶坊';
+                const restaurantName = shopName(item.restaurant);
                 body += `${item.name}`;
                 if (item.options) body += ` (${item.options})`;
                 body += ` × ${item.qty} = $${item.price * item.qty} - ${restaurantName}\n`;
